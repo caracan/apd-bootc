@@ -27,28 +27,28 @@ quay.io/fedora/fedora-bootc:44 (Upstream)
 
 ## Tagging & Versioning
 
-Each image directory contains a `version.json` specifying semantic versioning:
+Each image directory contains a `version.json` storing a single semantic version string (e.g., `{"version": "2.3.14"}`):
 
 * **`major`**: Bounded to the major OS release (e.g., `1` for Fedora 43, `2` for Fedora 44). Downstream images lock to the major tag (e.g., `:2`) to prevent unexpected major OS upgrades.
 * **`minor`**: Feature additions or package set changes.
-* **`zstream`**: Patch updates, rebuilds, and upstream security fixes.
+* **`patch` (z-stream)**: Patch updates, rebuilds, and upstream security fixes.
 
 Images are pushed to Quay with the following tags:
 
 * `:latest` — The newest build.
 * `:<major>` (e.g., `:2`) — The latest build of that major release.
 * `:<major>.<minor>` (e.g., `:2.1`) — The latest build of that minor release.
-* `:<major>.<minor>.<zstream>` (e.g., `:2.1.0`) — Specific immutable version build.
+* `:<major>.<minor>.<patch>` (e.g., `:2.1.0`) — Specific immutable version build.
 
 ## CI/CD & Automation
 
-1. **Upstream Monitoring (Renovate)**:
+1. **Upstream Monitoring & Version Bumps (Renovate)**:
    * Renovate monitors upstream `quay.io/fedora/fedora-bootc:44` digest changes.
    * Internal images (`quay.io/caracan/*`) are ignored by Renovate to avoid redundant polling and PR cascades.
-2. **PR Verification & Cascading Version Bumps**:
+   * Renovate automatically bumps the patch version in `version.json` (via `bumpVersions`) for `base` and cascading dependents in the same PR commit.
+2. **PR Verification**:
    * When Renovate opens a PR, `.github/workflows/pr-version-check.yaml` runs.
-   * It performs a dry-run test build of modified images with `buildah` (and runs `bootc container lint`).
-   * It cascades `zstream` bumps across all affected downstream images directly in the PR branch.
+   * It validates `version.json` formatting and performs a dry-run test build of modified images with `buildah` (and runs `bootc container lint`).
    * Auto-merge merges the PR into `main` once checks succeed.
 3. **Cascading Build Pipeline**:
    * On merge to `main`, `.github/workflows/build-images.yaml` builds and pushes the updated images in dependency order:
@@ -71,9 +71,8 @@ To build an individual image manually (for example, `base`):
 
 ```bash
 cd base
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman build --pull=newer \
   -t quay.io/caracan/apd-base:latest \

@@ -23,9 +23,8 @@ Built on top of `apd-virt-host:2`, this image equips a machine with essential co
 ### Build
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman build --pull=newer \
   -t quay.io/caracan/apd-dev:latest \
@@ -38,9 +37,8 @@ podman build --pull=newer \
 ### Push
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman push quay.io/caracan/apd-dev:latest
 podman push quay.io/caracan/apd-dev:${MAJOR}

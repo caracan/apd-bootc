@@ -24,9 +24,8 @@ The foundational bootc container image from which all other images in this repos
 ### Build
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman build --pull=newer \
   -t quay.io/caracan/apd-base:latest \
@@ -39,9 +38,8 @@ podman build --pull=newer \
 ### Push
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman push quay.io/caracan/apd-base:latest
 podman push quay.io/caracan/apd-base:${MAJOR}

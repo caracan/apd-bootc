@@ -30,6 +30,27 @@
         "docker"
       ],
       "pinDigests": true
+    },
+    {
+      "description": "Bump patch version for base and cascading dependents",
+      "matchFileNames": [
+        "base/**"
+      ],
+      "bumpVersions": [
+        {
+          "name": "Bump image patch versions",
+          "filePatterns": [
+            "base/version.json",
+            "virt-host/version.json",
+            "virt-guest/version.json",
+            "dev/version.json"
+          ],
+          "matchStrings": [
+            "\"version\":\\s*\"(?<version>\\d+\\.\\d+\\.\\d+)\""
+          ],
+          "bumpType": "patch"
+        }
+      ]
     }
   ]
 }
