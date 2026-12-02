@@ -1,5 +1,3 @@
 {
-  "major": "2",
-  "minor": "3",
-  "zstream": "14"
+  "version": "2.3.14"
 }

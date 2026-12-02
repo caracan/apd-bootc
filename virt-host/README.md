@@ -20,9 +20,8 @@ Built on top of `apd-base:2`, this image configures a dedicated virtualization h
 ### Build
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman build --pull=newer \
   -t quay.io/caracan/apd-virt-host:latest \
@@ -35,9 +34,8 @@ podman build --pull=newer \
 ### Push
 
 ```bash
-VERSION=$(jq -r '.major + "." + .minor + "." + .zstream' version.json)
-MAJOR=$(jq -r '.major' version.json)
-MINOR=$(jq -r '.minor' version.json)
+VERSION=$(jq -r '.version' version.json)
+IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
 
 podman push quay.io/caracan/apd-virt-host:latest
 podman push quay.io/caracan/apd-virt-host:${MAJOR}

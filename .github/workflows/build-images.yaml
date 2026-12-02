@@ -9,7 +9,9 @@ on:
       - 'virt-host/**'
       - 'virt-guest/**'
       - 'dev/**'
-      - '.github/workflows/**'
+      - '.github/workflows/build-images.yaml'
+      - '.github/workflows/reusable-build.yaml'
+      - '!**/*.md'
   workflow_dispatch:
     inputs:
       force_all:
@@ -79,7 +81,7 @@ jobs:
             echo "Changed files (ignoring docs) between $BASE_SHA and HEAD:"
             echo "$DIFF"
 
-            if echo "$DIFF" | grep -q -E "^base/|^\.github/workflows/"; then
+            if echo "$DIFF" | grep -q -E "^base/|^\.github/workflows/(build-images|reusable-build)\.yaml$"; then
               BUILD_BASE=true
             fi
             if echo "$DIFF" | grep -q "^virt-host/"; then
@@ -96,7 +98,7 @@ jobs:
           # Dependency cascading:
           # base -> virt-host, virt-guest (only if downstream tracks apd-base's major version)
           if [ "$BUILD_BASE" = "true" ]; then
-            BASE_MAJOR=$(jq -r '.major' base/version.json)
+            BASE_MAJOR=$(jq -r '.version | split(".")[0]' base/version.json)
             if grep -q "quay.io/caracan/apd-base:${BASE_MAJOR}" virt-host/Containerfile; then
               BUILD_VIRT_HOST=true
             else
@@ -111,7 +113,7 @@ jobs:
 
           # virt-host -> dev (only if dev tracks apd-virt-host's major version)
           if [ "$BUILD_VIRT_HOST" = "true" ]; then
-            VIRT_HOST_MAJOR=$(jq -r '.major' virt-host/version.json)
+            VIRT_HOST_MAJOR=$(jq -r '.version | split(".")[0]' virt-host/version.json)
             if grep -q "quay.io/caracan/apd-virt-host:${VIRT_HOST_MAJOR}" dev/Containerfile; then
               BUILD_DEV=true
             else
@@ -165,4 +167,3 @@ jobs:
       context: dev
       image_name: apd-dev
     secrets: inherit
-
