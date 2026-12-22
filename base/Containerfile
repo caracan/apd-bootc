@@ -1,4 +1,4 @@
-FROM quay.io/fedora/fedora-bootc:44@sha256:b1bbaa0c7d8b5f95cc77f5e045ac1beb176592fd1a32c9cff55d60ba92b9114d 
+FROM quay.io/fedora/fedora-bootc:44@sha256:5f42f90049cf918213015d7cc55d20569956a11301d54e119a80e8b917bb7919 
 
 RUN dnf -y install NetworkManager openssh-server sudo firewalld podman cockpit cockpit-podman acl systemd-container nfs-utils wget bash-color-prompt tuned; \ 
         dnf -y install --allowerasing vim-default-editor.noarch; \
